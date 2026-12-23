@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
+              name="rekap_periode" pageWidth="595" pageHeight="842" columnWidth="535"
+              leftMargin="30" rightMargin="30" topMargin="30" bottomMargin="30"
+              whenNoDataType="AllSectionsNoDetail">
+
+    <parameter name="TGL_AWAL" class="java.sql.Date"/>
+    <parameter name="TGL_AKHIR" class="java.sql.Date"/>
+
+    <queryString>
+        <![CDATA[
+        SELECT p.nama AS pelanggan, p.jenis AS jenis_pelanggan,
+               COUNT(DISTINCT s.no) AS jumlah_servis,
+               SUM(d.jumlah) AS jumlah_item,
+               SUM(d.jumlah * d.harga_satuan) AS total
+        FROM servis s
+        JOIN pelanggan p ON p.id = s.id_pelanggan
+        JOIN detail_servis d ON d.no_servis = s.no
+        WHERE s.tanggal BETWEEN $P{TGL_AWAL} AND $P{TGL_AKHIR}
+        GROUP BY p.id, p.nama, p.jenis
+        ORDER BY total DESC
+        ]]>
+    </queryString>
+
+    <field name="pelanggan" class="java.lang.String"/>
+    <field name="jenis_pelanggan" class="java.lang.String"/>
+    <field name="jumlah_servis" class="java.lang.Integer"/>
+    <field name="jumlah_item" class="java.lang.Integer"/>
+    <field name="total" class="java.lang.Double"/>
+
+    <variable name="SUM_SERVIS" class="java.lang.Integer" calculation="Sum">
+        <variableExpression><![CDATA[$F{jumlah_servis}]]></variableExpression>
+    </variable>
+    <variable name="SUM_ITEM" class="java.lang.Integer" calculation="Sum">
+        <variableExpression><![CDATA[$F{jumlah_item}]]></variableExpression>
+    </variable>
+    <variable name="SUM_TOTAL" class="java.lang.Double" calculation="Sum">
+        <variableExpression><![CDATA[$F{total}]]></variableExpression>
+    </variable>
+
+    <title>
+        <band height="70">
+            <staticText>
+                <reportElement x="0" y="0" width="535" height="24"/>
+                <textElement textAlignment="Center">
+                    <font size="16" isBold="true"/>
+                </textElement>
+                <text><![CDATA[SIBengkel - Rekap Servis per Pelanggan]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="0" y="28" width="60" height="16"/>
+                <textElement><font size="10"/></textElement>
+                <text><![CDATA[Periode]]></text>
+            </staticText>
+            <textField pattern="dd-MM-yyyy">
+                <reportElement x="60" y="28" width="80" height="16"/>
+                <textElement><font size="10" isBold="true"/></textElement>
+                <textFieldExpression><![CDATA[$P{TGL_AWAL}]]></textFieldExpression>
+            </textField>
+            <staticText>
+                <reportElement x="140" y="28" width="30" height="16"/>
+                <textElement textAlignment="Center"><font size="10"/></textElement>
+                <text><![CDATA[s/d]]></text>
+            </staticText>
+            <textField pattern="dd-MM-yyyy">
+                <reportElement x="170" y="28" width="100" height="16"/>
+                <textElement><font size="10" isBold="true"/></textElement>
+                <textFieldExpression><![CDATA[$P{TGL_AKHIR}]]></textFieldExpression>
+            </textField>
+            <line>
+                <reportElement x="0" y="50" width="535" height="1"/>
+            </line>
+        </band>
+    </title>
+
+    <columnHeader>
+        <band height="22">
+            <staticText>
+                <reportElement mode="Opaque" backcolor="#DDDDDD" x="0" y="0" width="30" height="22"/>
+                <box><pen lineWidth="0.5"/></box>
+                <textElement textAlignment="Center" verticalAlignment="Middle"><font size="10" isBold="true"/></textElement>
+                <text><![CDATA[No]]></text>
+            </staticText>
+            <staticText>
+                <reportElement mode="Opaque" backcolor="#DDDDDD" x="30" y="0" width="200" height="22"/>
+                <box><pen lineWidth="0.5"/></box>
+                <textElement textAlignment="Center" verticalAlignment="Middle"><font size="10" isBold="true"/></textElement>
+                <text><![CDATA[Pelanggan]]></text>
+            </staticText>
+            <staticText>
+                <reportElement mode="Opaque" backcolor="#DDDDDD" x="230" y="0" width="70" height="22"/>
+                <box><pen lineWidth="0.5"/></box>
+                <textElement textAlignment="Center" verticalAlignment="Middle"><font size="10" isBold="true"/></textElement>
+                <text><![CDATA[Jenis]]></text>
+            </staticText>
+            <staticText>
+                <reportElement mode="Opaque" backcolor="#DDDDDD" x="300" y="0" width="70" height="22"/>
+                <box><pen lineWidth="0.5"/></box>
+                <textElement textAlignment="Center" verticalAlignment="Middle"><font size="10" isBold="true"/></textElement>
+                <text><![CDATA[Jml Servis]]></text>
+            </staticText>
+            <staticText>
+                <reportElement mode="Opaque" backcolor="#DDDDDD" x="370" y="0" width="60" height="22"/>
+                <box><pen lineWidth="0.5"/></box>
+                <textElement textAlignment="Center" verticalAlignment="Middle"><font size="10" isBold="true"/></textElement>
+                <text><![CDATA[Jml Item]]></text>
+            </staticText>
+            <staticText>
+                <reportElement mode="Opaque" backcolor="#DDDDDD" x="430" y="0" width="105" height="22"/>
+                <box><pen lineWidth="0.5"/></box>
+                <textElement textAlignment="Center" verticalAlignment="Middle"><font size="10" isBold="true"/></textElement>
+                <text><![CDATA[Total Biaya (Rp)]]></text>
+            </staticText>
+        </band>
+    </columnHeader>
+
+    <detail>
+        <band height="20">
+            <textField>
+                <reportElement x="0" y="0" width="30" height="20"/>
+                <box><pen lineWidth="0.5"/></box>
+                <textElement textAlignment="Center" verticalAlignment="Middle"><font size="10"/></textElement>
+                <textFieldExpression><![CDATA[$V{REPORT_COUNT}]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="30" y="0" width="200" height="20"/>
+                <box leftPadding="4"><pen lineWidth="0.5"/></box>
+                <textElement verticalAlignment="Middle"><font size="10"/></textElement>
+                <textFieldExpression><![CDATA[$F{pelanggan}]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="230" y="0" width="70" height="20"/>
+                <box><pen lineWidth="0.5"/></box>
+                <textElement textAlignment="Center" verticalAlignment="Middle"><font size="10"/></textElement>
+                <textFieldExpression><![CDATA[$F{jenis_pelanggan}]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="300" y="0" width="70" height="20"/>
+                <box><pen lineWidth="0.5"/></box>
+                <textElement textAlignment="Center" verticalAlignment="Middle"><font size="10"/></textElement>
+                <textFieldExpression><![CDATA[$F{jumlah_servis}]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="370" y="0" width="60" height="20"/>
+                <box><pen lineWidth="0.5"/></box>
+                <textElement textAlignment="Center" verticalAlignment="Middle"><font size="10"/></textElement>
+                <textFieldExpression><![CDATA[$F{jumlah_item}]]></textFieldExpression>
+            </textField>
+            <textField pattern="#,##0">
+                <reportElement x="430" y="0" width="105" height="20"/>
+                <box rightPadding="4"><pen lineWidth="0.5"/></box>
+                <textElement textAlignment="Right" verticalAlignment="Middle"><font size="10"/></textElement>
+                <textFieldExpression><![CDATA[$F{total}]]></textFieldExpression>
+            </textField>
+        </band>
+    </detail>
+
+    <summary>
+        <band height="40">
+            <staticText>
+                <reportElement mode="Opaque" backcolor="#EEEEEE" x="0" y="6" width="300" height="22"/>
+                <box rightPadding="6"><pen lineWidth="0.5"/></box>
+                <textElement textAlignment="Right" verticalAlignment="Middle"><font size="10" isBold="true"/></textElement>
+                <text><![CDATA[TOTAL KESELURUHAN]]></text>
+            </staticText>
+            <textField isBlankWhenNull="true">
+                <reportElement mode="Opaque" backcolor="#EEEEEE" x="300" y="6" width="70" height="22"/>
+                <box><pen lineWidth="0.5"/></box>
+                <textElement textAlignment="Center" verticalAlignment="Middle"><font size="10" isBold="true"/></textElement>
+                <textFieldExpression><![CDATA[$V{SUM_SERVIS}]]></textFieldExpression>
+            </textField>
+            <textField isBlankWhenNull="true">
+                <reportElement mode="Opaque" backcolor="#EEEEEE" x="370" y="6" width="60" height="22"/>
+                <box><pen lineWidth="0.5"/></box>
+                <textElement textAlignment="Center" verticalAlignment="Middle"><font size="10" isBold="true"/></textElement>
+                <textFieldExpression><![CDATA[$V{SUM_ITEM}]]></textFieldExpression>
+            </textField>
+            <textField pattern="#,##0" isBlankWhenNull="true">
+                <reportElement mode="Opaque" backcolor="#EEEEEE" x="430" y="6" width="105" height="22"/>
+                <box rightPadding="4"><pen lineWidth="0.5"/></box>
+                <textElement textAlignment="Right" verticalAlignment="Middle"><font size="10" isBold="true"/></textElement>
+                <textFieldExpression><![CDATA[$V{SUM_TOTAL}]]></textFieldExpression>
+            </textField>
+        </band>
+    </summary>
+</jasperReport>

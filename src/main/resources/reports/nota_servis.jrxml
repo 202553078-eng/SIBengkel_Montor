@@ -1,0 +1,246 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
+              name="nota_servis" pageWidth="595" pageHeight="842" columnWidth="535"
+              leftMargin="30" rightMargin="30" topMargin="30" bottomMargin="30">
+
+    <parameter name="NO_SERVIS" class="java.lang.String"/>
+    <parameter name="DISKON_MEMBER" class="java.lang.Double"/>
+    <parameter name="DISKON_REGULER" class="java.lang.Double"/>
+
+    <queryString>
+        <![CDATA[
+        SELECT s.no, s.tanggal, s.plat_motor, s.status,
+               p.nama AS pelanggan, p.jenis AS jenis_pelanggan,
+               u.nama AS petugas,
+               i.nama AS item, i.jenis AS jenis_item,
+               d.jumlah, d.harga_satuan,
+               d.jumlah * d.harga_satuan AS subtotal
+        FROM servis s
+        JOIN pelanggan p ON p.id = s.id_pelanggan
+        JOIN petugas u ON u.id = s.id_petugas
+        JOIN detail_servis d ON d.no_servis = s.no
+        JOIN item_servis i ON i.kode = d.kode_item
+        WHERE s.no = $P{NO_SERVIS}
+        ORDER BY d.id
+        ]]>
+    </queryString>
+
+    <field name="no" class="java.lang.String"/>
+    <field name="tanggal" class="java.sql.Date"/>
+    <field name="plat_motor" class="java.lang.String"/>
+    <field name="status" class="java.lang.String"/>
+    <field name="pelanggan" class="java.lang.String"/>
+    <field name="jenis_pelanggan" class="java.lang.String"/>
+    <field name="petugas" class="java.lang.String"/>
+    <field name="item" class="java.lang.String"/>
+    <field name="jenis_item" class="java.lang.String"/>
+    <field name="jumlah" class="java.lang.Integer"/>
+    <field name="harga_satuan" class="java.lang.Double"/>
+    <field name="subtotal" class="java.lang.Double"/>
+
+    <variable name="TOTAL" class="java.lang.Double" resetType="Report" calculation="Sum">
+        <variableExpression><![CDATA[$F{subtotal}]]></variableExpression>
+    </variable>
+
+    <group name="grupServis" isReprintHeaderOnEachPage="true">
+        <groupExpression><![CDATA[$F{no}]]></groupExpression>
+        <groupHeader>
+            <band height="125">
+                <staticText>
+                    <reportElement x="0" y="0" width="535" height="24"/>
+                    <textElement textAlignment="Center">
+                        <font size="16" isBold="true"/>
+                    </textElement>
+                    <text><![CDATA[SIBengkel - Nota Servis Motor]]></text>
+                </staticText>
+                <line>
+                    <reportElement x="0" y="28" width="535" height="1"/>
+                </line>
+
+                <staticText>
+                    <reportElement x="0" y="36" width="90" height="16"/>
+                    <textElement><font size="10"/></textElement>
+                    <text><![CDATA[No. Servis]]></text>
+                </staticText>
+                <textField>
+                    <reportElement x="90" y="36" width="200" height="16"/>
+                    <textElement><font size="10" isBold="true"/></textElement>
+                    <textFieldExpression><![CDATA[": " + $F{no}]]></textFieldExpression>
+                </textField>
+                <staticText>
+                    <reportElement x="300" y="36" width="70" height="16"/>
+                    <textElement><font size="10"/></textElement>
+                    <text><![CDATA[Tanggal]]></text>
+                </staticText>
+                <textField pattern="dd-MM-yyyy">
+                    <reportElement x="370" y="36" width="165" height="16"/>
+                    <textElement><font size="10"/></textElement>
+                    <textFieldExpression><![CDATA[$F{tanggal}]]></textFieldExpression>
+                </textField>
+
+                <staticText>
+                    <reportElement x="0" y="54" width="90" height="16"/>
+                    <textElement><font size="10"/></textElement>
+                    <text><![CDATA[Pelanggan]]></text>
+                </staticText>
+                <textField>
+                    <reportElement x="90" y="54" width="200" height="16"/>
+                    <textElement><font size="10"/></textElement>
+                    <textFieldExpression><![CDATA[": " + $F{pelanggan} + " (" + $F{jenis_pelanggan} + ")"]]></textFieldExpression>
+                </textField>
+                <staticText>
+                    <reportElement x="300" y="54" width="70" height="16"/>
+                    <textElement><font size="10"/></textElement>
+                    <text><![CDATA[Plat motor]]></text>
+                </staticText>
+                <textField>
+                    <reportElement x="370" y="54" width="165" height="16"/>
+                    <textElement><font size="10"/></textElement>
+                    <textFieldExpression><![CDATA[$F{plat_motor}]]></textFieldExpression>
+                </textField>
+
+                <staticText>
+                    <reportElement x="0" y="72" width="90" height="16"/>
+                    <textElement><font size="10"/></textElement>
+                    <text><![CDATA[Petugas]]></text>
+                </staticText>
+                <textField>
+                    <reportElement x="90" y="72" width="200" height="16"/>
+                    <textElement><font size="10"/></textElement>
+                    <textFieldExpression><![CDATA[": " + $F{petugas}]]></textFieldExpression>
+                </textField>
+                <staticText>
+                    <reportElement x="300" y="72" width="70" height="16"/>
+                    <textElement><font size="10"/></textElement>
+                    <text><![CDATA[Status]]></text>
+                </staticText>
+                <textField>
+                    <reportElement x="370" y="72" width="165" height="16"/>
+                    <textElement><font size="10"/></textElement>
+                    <textFieldExpression><![CDATA[$F{status}]]></textFieldExpression>
+                </textField>
+
+                <staticText>
+                    <reportElement mode="Opaque" backcolor="#DDDDDD" x="0" y="98" width="30" height="20"/>
+                    <box><pen lineWidth="0.5"/></box>
+                    <textElement textAlignment="Center" verticalAlignment="Middle"><font size="10" isBold="true"/></textElement>
+                    <text><![CDATA[No]]></text>
+                </staticText>
+                <staticText>
+                    <reportElement mode="Opaque" backcolor="#DDDDDD" x="30" y="98" width="200" height="20"/>
+                    <box><pen lineWidth="0.5"/></box>
+                    <textElement textAlignment="Center" verticalAlignment="Middle"><font size="10" isBold="true"/></textElement>
+                    <text><![CDATA[Item]]></text>
+                </staticText>
+                <staticText>
+                    <reportElement mode="Opaque" backcolor="#DDDDDD" x="230" y="98" width="70" height="20"/>
+                    <box><pen lineWidth="0.5"/></box>
+                    <textElement textAlignment="Center" verticalAlignment="Middle"><font size="10" isBold="true"/></textElement>
+                    <text><![CDATA[Jenis]]></text>
+                </staticText>
+                <staticText>
+                    <reportElement mode="Opaque" backcolor="#DDDDDD" x="300" y="98" width="50" height="20"/>
+                    <box><pen lineWidth="0.5"/></box>
+                    <textElement textAlignment="Center" verticalAlignment="Middle"><font size="10" isBold="true"/></textElement>
+                    <text><![CDATA[Jumlah]]></text>
+                </staticText>
+                <staticText>
+                    <reportElement mode="Opaque" backcolor="#DDDDDD" x="350" y="98" width="90" height="20"/>
+                    <box><pen lineWidth="0.5"/></box>
+                    <textElement textAlignment="Center" verticalAlignment="Middle"><font size="10" isBold="true"/></textElement>
+                    <text><![CDATA[Harga (Rp)]]></text>
+                </staticText>
+                <staticText>
+                    <reportElement mode="Opaque" backcolor="#DDDDDD" x="440" y="98" width="95" height="20"/>
+                    <box><pen lineWidth="0.5"/></box>
+                    <textElement textAlignment="Center" verticalAlignment="Middle"><font size="10" isBold="true"/></textElement>
+                    <text><![CDATA[Subtotal (Rp)]]></text>
+                </staticText>
+            </band>
+        </groupHeader>
+
+        <groupFooter>
+            <band height="90">
+                <staticText>
+                    <reportElement x="300" y="8" width="140" height="18"/>
+                    <textElement textAlignment="Right"><font size="10"/></textElement>
+                    <text><![CDATA[Total]]></text>
+                </staticText>
+                <textField pattern="#,##0">
+                    <reportElement x="440" y="8" width="95" height="18"/>
+                    <textElement textAlignment="Right"><font size="10"/></textElement>
+                    <textFieldExpression><![CDATA[$V{TOTAL}]]></textFieldExpression>
+                </textField>
+
+                <staticText>
+                    <reportElement x="300" y="28" width="140" height="18"/>
+                    <textElement textAlignment="Right"><font size="10"/></textElement>
+                    <text><![CDATA[Diskon]]></text>
+                </staticText>
+                <textField pattern="#,##0">
+                    <reportElement x="440" y="28" width="95" height="18"/>
+                    <textElement textAlignment="Right"><font size="10"/></textElement>
+                    <textFieldExpression><![CDATA[$V{TOTAL} * ("MEMBER".equals($F{jenis_pelanggan}) ? $P{DISKON_MEMBER} : $P{DISKON_REGULER})]]></textFieldExpression>
+                </textField>
+
+                <line>
+                    <reportElement x="300" y="48" width="235" height="1"/>
+                </line>
+
+                <staticText>
+                    <reportElement x="300" y="52" width="140" height="20"/>
+                    <textElement textAlignment="Right"><font size="11" isBold="true"/></textElement>
+                    <text><![CDATA[Total Bayar]]></text>
+                </staticText>
+                <textField pattern="#,##0">
+                    <reportElement x="440" y="52" width="95" height="20"/>
+                    <textElement textAlignment="Right"><font size="11" isBold="true"/></textElement>
+                    <textFieldExpression><![CDATA[$V{TOTAL} - $V{TOTAL} * ("MEMBER".equals($F{jenis_pelanggan}) ? $P{DISKON_MEMBER} : $P{DISKON_REGULER})]]></textFieldExpression>
+                </textField>
+            </band>
+        </groupFooter>
+    </group>
+
+    <detail>
+        <band height="20">
+            <textField>
+                <reportElement x="0" y="0" width="30" height="20"/>
+                <box><pen lineWidth="0.5"/></box>
+                <textElement textAlignment="Center" verticalAlignment="Middle"><font size="10"/></textElement>
+                <textFieldExpression><![CDATA[$V{REPORT_COUNT}]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="30" y="0" width="200" height="20"/>
+                <box leftPadding="4"><pen lineWidth="0.5"/></box>
+                <textElement verticalAlignment="Middle"><font size="10"/></textElement>
+                <textFieldExpression><![CDATA[$F{item}]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="230" y="0" width="70" height="20"/>
+                <box><pen lineWidth="0.5"/></box>
+                <textElement textAlignment="Center" verticalAlignment="Middle"><font size="10"/></textElement>
+                <textFieldExpression><![CDATA[$F{jenis_item}]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="300" y="0" width="50" height="20"/>
+                <box><pen lineWidth="0.5"/></box>
+                <textElement textAlignment="Center" verticalAlignment="Middle"><font size="10"/></textElement>
+                <textFieldExpression><![CDATA[$F{jumlah}]]></textFieldExpression>
+            </textField>
+            <textField pattern="#,##0">
+                <reportElement x="350" y="0" width="90" height="20"/>
+                <box rightPadding="4"><pen lineWidth="0.5"/></box>
+                <textElement textAlignment="Right" verticalAlignment="Middle"><font size="10"/></textElement>
+                <textFieldExpression><![CDATA[$F{harga_satuan}]]></textFieldExpression>
+            </textField>
+            <textField pattern="#,##0">
+                <reportElement x="440" y="0" width="95" height="20"/>
+                <box rightPadding="4"><pen lineWidth="0.5"/></box>
+                <textElement textAlignment="Right" verticalAlignment="Middle"><font size="10"/></textElement>
+                <textFieldExpression><![CDATA[$F{subtotal}]]></textFieldExpression>
+            </textField>
+        </band>
+    </detail>
+</jasperReport>
